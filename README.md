@@ -1,16 +1,25 @@
 # ChatGPT Remote Commander
 
-ChatGPT から Linux のファイルを操作し、コマンドを実行するための MCP ゲートウェイです。Desktop Commander を Supergateway 経由で公開し、ブロック対象のコマンドは ChatGPT の承認パネルから一度だけ許可できます。
+ChatGPT から、自分の Linux 環境にあるファイルを読んだり編集したり、コマンドを実行したりできます。ブロックされたコマンドは、承認画面で内容を確認してから一度だけ実行するか、キャンセルできます。
 
-対応環境は **Debian 13 / Linux x86_64** です。
+## 使い始める
+
+**接続先を持っている場合**は、ChatGPT のプラグイン設定で管理者から受け取った MCP URL（`https://<公開ホスト名>/mcp`）に接続します。チャットで登録したプラグインを選び、「作業フォルダーのファイル一覧を表示して」と頼むと、接続を確認できます。
+
+**自分で設置する場合**は、使い方に合わせて次の手順を選びます。対応環境は Debian 13 / Linux x86_64 です。
+
 
 | やりたいこと | 手順 |
 | --- | --- |
 | ChatGPT からインターネット経由で接続する | [Docker Compose](#docker-compose) |
 | Linux ホストで起動してローカルから接続する | [Native Linux](#native-linux) |
-| 本番の Tunnel を起動せずに動作を確認する | [開発時の検証](#開発時の検証) |
 
-## システム構成
+## 接続のしくみ
+
+ChatGPT からのリクエストは Cloudflare Tunnel を通って Linux に届きます。同じ Linux ホストから使う場合は直接接続できます。
+
+<details>
+<summary>Docker Compose と Native Linux の構成図</summary>
 
 ```mermaid
 flowchart LR
@@ -43,6 +52,8 @@ flowchart LR
     proxy -->|"HTTP · 127.0.0.1:18769"| gateway
     gateway -->|"stdio"| desktop
 ```
+
+</details>
 
 ## Docker Compose
 
@@ -111,7 +122,10 @@ Docker での PDF 生成には Desktop Commander 標準の `MCP_CLIENT_DOCKER=tr
 
 インストーラーは新規インストール用です。設定ファイルは手動で管理します。
 
-## 共通の実行環境とセッション設定
+## 詳細設定と開発者向け情報
+
+<details>
+<summary>組み込み Node.js とセッション設定</summary>
 
 Docker と Native Linux は同じインストーラーを使用します。公式 Node.js v24.24.0 を同梱し、公式リリース鍵で検証済みの SHA-256 を [vendor マニフェスト](vendor/manifest.json) から読み込んで照合します。
 
@@ -125,6 +139,8 @@ Docker と Native Linux は同じインストーラーを使用します。公�
 
 セッションタイムアウトと承認パネルの操作時間は別です。
 
+</details>
+
 ## 障害対応
 
 - **起動しない** — Compose では `docker compose ps` と `docker compose logs commander tunnel` を確認します。Native Linux では起動時のエラーと設定ファイルのパスを確認します。起動時に `-p` でプロジェクト名を指定した場合は、確認コマンドにも同じ名前を指定します。
@@ -134,6 +150,9 @@ Docker と Native Linux は同じインストーラーを使用します。公�
 観測ログは `${XDG_STATE_HOME:-$HOME/.local/state}/chatgpt-remote-commander/gateway-observation.jsonl` に保存されます。Compose では Commander コンテナ内の `/home/crc/.local/state/chatgpt-remote-commander/` にあります。保存先は `CRC_LOG_DIR` で変更できます。
 
 ## 開発時の検証
+
+<details>
+<summary>Docker と Postman の検証手順</summary>
 
 リポジトリのルートで次を実行します。本番イメージと同じランタイムで、非root実行、本番用 npm 依存、sharp、ripgrep、MCP 初期化、`tools/list`、`node:local`、Chrome 自動取得、共有ライブラリ、PDF 生成、discovery の 404、SIGTERM 終了を確認します。検証コンテナは Tunnel に接続せず、ホストのディレクトリやポートも使いません。
 
@@ -145,3 +164,5 @@ docker build --platform linux/amd64 --target probe --tag crc-linux-probe . &&
 [Postman テスト](tests/postman/) はセッション終了要求を含みます。専用の検証環境でのみ環境例の `enabled` を `yes` にし、smoke を先頭から実行します。終了後は `no` に戻します。
 
 `.gitignore` は許可リスト方式です。変更を共有する前に `git status` と `git diff --cached --name-only` を確認し、`runtime`、ログ、トークン、実環境の設定を除外してください。
+
+</details>
