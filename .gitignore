@@ -6,10 +6,6 @@
 !/src/commander.mjs
 !/config/
 !/config/gateway.linux.example.json
-!/docs/
-!/docs/architecture.md
-!/docs/installation.md
-!/docs/troubleshooting.md
 !/tests/
 !/tests/postman/
 !/tests/postman/smoke.postman_collection.json
@@ -18,7 +14,6 @@
 !/tests/postman/local.postman_environment.example.json
 !/tests/linux-probe/
 !/tests/linux-probe/probe.mjs
-!/tests/linux-probe/README.md
 /runtime/
 !/.gitattributes
 !/.dockerignore
