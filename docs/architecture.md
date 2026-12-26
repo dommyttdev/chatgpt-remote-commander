@@ -2,7 +2,7 @@
 
 Cloudflare Tunnel → Proxy（127.0.0.1:18765/mcp）→ Supergateway（127.0.0.1:18769/）→ Desktop Commander（標準入出力）
 
-プロキシは Node.js 標準モジュールで動作し、Supergateway を子プロセスとして起動します。Supergateway と Desktop Commander は別途ビルド済みの環境が必要です。Tunnel は別タスクです。
+プロキシは Node.js 標準モジュールで動作し、Supergateway を子プロセスとして起動します。Build both packages under vendor/ with scripts/Install-RemoteCommander.ps1.別途ビルド済みの環境が必要です。Tunnel は別タスクです。
 
 ## セッション管理
 

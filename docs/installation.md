@@ -1,10 +1,10 @@
 # Windows 環境の準備
 
-Windows PowerShell 5.1、Node.js、ビルド済みの Supergateway と Desktop Commander を用意します。プロジェクト直下で node --check src/gateway-proxy.mjs を実行して構文を確認します。
+Windows PowerShell 5.1, Git, Node.js v24.16.0, npm 11.16.0
 
-1. Supergateway の dist/index.js があるプロジェクトをこのリポジトリの隣の supergateway に置きます。別の場所なら MCP_SUPERGATEWAY_DIR にルートの絶対パスを指定し、タスク実行ユーザーからも参照できるようにします。
+1. Run scripts/Install-RemoteCommander.ps1 from a fresh checkout. Existing dist or node_modules directories block installation. MCP_SUPERGATEWAY_DIR is no longer used.
 2. runtime/config と runtime/logs を作成します。実設定が存在しない場合だけ config/gateway.example.json を runtime/config/gateway.json にコピーします。
-3. commander の command に node.exe、args の先頭に Desktop Commander のエントリーファイルの絶対パスを設定します。CHANGE_ME を残さず、DC_LOCAL_COMMAND_REVIEW は 1 を維持します。
+3. Set commander.command to the absolute node.exe path and args[0] to <repository>/vendor/desktop-commander/dist/index.js (absolute path). Keep DC_LOCAL_COMMAND_REVIEW=1. Update existing configs manually.
 4. Tunnel を使う場合は runtime/tunnel.token を別途保護して配置します。トークンをリポジトリに保存しないでください。
 
 ## 切り替え条件

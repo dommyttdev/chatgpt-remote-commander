@@ -11,7 +11,7 @@
       "command": "C:/Program Files/nodejs/node.exe",
       "maxProcesses": 1,
       "args": [
-        "C:/CHANGE_ME/desktop-commander/dist/index.js"
+        "C:/CHANGE_ME/vendor/desktop-commander/dist/index.js"
       ],
       "env": {
         "DC_LOCAL_COMMAND_REVIEW": "1"

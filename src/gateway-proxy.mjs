@@ -29,7 +29,7 @@ function observeRequest(req,res){
   res.once('finish',()=>observe({event:'finish',id,status:res.statusCode,ms:Date.now()-start}));
   return id;
 }
-const backend=spawn(process.execPath,['dist/index.js','--config',path.join(dir,'../runtime/config/gateway.json')],{cwd:process.env.MCP_SUPERGATEWAY_DIR || path.resolve(dir,'../../supergateway'),windowsHide:true,stdio:'ignore',env:{...process.env,DC_LOCAL_COMMAND_REVIEW:'1'}});
+const backend=spawn(process.execPath,['dist/index.js','--config',path.join(dir,'../runtime/config/gateway.json')],{cwd:path.resolve(dir,'../vendor/supergateway'),windowsHide:true,stdio:'ignore',env:{...process.env,DC_LOCAL_COMMAND_REVIEW:'1'}});
 let stopping=false,server;
 function stop(code){if(stopping)return;stopping=true;server?.closeAllConnections();server?.close();const k=spawn('taskkill.exe',['/PID',String(backend.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});k.once('exit',()=>process.exit(code));k.once('error',()=>process.exit(code));setTimeout(()=>process.exit(code),15000).unref();}
 backend.once('exit',()=>{observe({event:'backend_exit'});stop(1);});backend.once('error',()=>stop(1));process.on('SIGINT',()=>stop(0));process.on('SIGTERM',()=>stop(0));
