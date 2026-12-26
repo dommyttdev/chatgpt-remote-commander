@@ -23,6 +23,10 @@
                                               "baselineEntrySha256":  "3590B98392A949A806654E54178A9534C19CC5678E86AD146C71857048B142FD"
                                           }
                      },
+    "linuxNode": {
+        "version": "24.24.0",
+        "linux-x64": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+    },
     "node":  "v24.16.0",
     "npm":  "11.16.0"
 }

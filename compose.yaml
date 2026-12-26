@@ -1,0 +1,32 @@
+services:
+  commander:
+    build: .
+    platform: linux/amd64
+    init: true
+    stop_grace_period: 20s
+    environment:
+      CRC_LISTEN_HOST: 0.0.0.0
+    volumes:
+      - commander-home:/home/crc
+      - commander-workspace:/workspace
+      - type: bind
+        source: ${CRC_COMPOSE_CONFIG:-./config/gateway.linux.example.json}
+        target: /etc/crc/gateway.json
+        read_only: true
+        bind:
+          create_host_path: false
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    depends_on:
+      - commander
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/crc_tunnel_token"]
+    secrets:
+      - crc_tunnel_token
+
+volumes:
+  commander-home:
+  commander-workspace:
+
+secrets:
+  crc_tunnel_token:
+    file: ${CRC_TUNNEL_TOKEN_FILE:-./runtime/crc-tunnel.token}

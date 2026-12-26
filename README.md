@@ -1,4 +1,12 @@
-# Dommy Remote Commander
+# ChatGPT Remote Commander (CRC)
+
+## Linux
+
+正式な動作対象は Linux x86_64 です。Debian 13 Slim を使う Docker Compose 構成と、Debian 13 へのユーザーローカルインストールを用意しています。
+
+[Linux インストール手順](docs/installation.md) ・ [Docker 検証手順](tests/linux-probe/README.md)
+
+## 既存 Windows 環境の運用
 
 Windows 上の Desktop Commander を MCP クライアントから利用するためのプロキシ、運用スクリプト、Postman テストを管理します。
 
