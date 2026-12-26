@@ -2,16 +2,9 @@
 !/.gitignore
 !/README.md
 !/scripts/
-!/scripts/Register-McpGateway.ps1
-!/scripts/Register-CloudflareTunnel.ps1
-!/scripts/Start-McpGateway.ps1
-!/scripts/Stop-McpGateway.ps1
-!/scripts/Test-McpGatewayHealth.ps1
 !/src/
-!/src/gateway-proxy.mjs
 !/src/commander.mjs
 !/config/
-!/config/gateway.example.json
 !/config/gateway.linux.example.json
 !/docs/
 !/docs/architecture.md
@@ -37,6 +30,5 @@
 !/vendor/
 !/vendor/manifest.json
 !/THIRD_PARTY_NOTICES.md
-!/scripts/Install-RemoteCommander.ps1
 .env
 !/.env.example

@@ -1,8 +1,8 @@
 # 通信構成と責務
 
-Cloudflare Tunnel → Proxy（127.0.0.1:18765/mcp）→ Supergateway（127.0.0.1:18769/）→ Desktop Commander（標準入出力）
+Cloudflare Tunnel → CRC（`commander:18765/mcp`）→ Supergateway（`127.0.0.1:18769`）→ Desktop Commander（標準入出力）
 
-プロキシは Node.js 標準モジュールで動作し、Supergateway を子プロセスとして起動します。Build both packages under vendor/ with scripts/Install-RemoteCommander.ps1.別途ビルド済みの環境が必要です。Tunnel は別タスクです。
+CRC は組み込み Node.js で動作し、Supergateway を子プロセスとして起動します。Compose では Tunnel が別コンテナから接続します。Native では CRC が既定で `127.0.0.1:18765` に待ち受けます。
 
 ## セッション管理
 
@@ -10,4 +10,4 @@ Cloudflare Tunnel → Proxy（127.0.0.1:18765/mcp）→ Supergateway（127.0.0.1
 
 ## ファイルの境界
 
-新構成は src/gateway-proxy.mjs、runtime/config/gateway.json、runtime/logs/gateway-observation.jsonl を使用します。旧構成は runtime 直下を使用します。登録済みタスクはソースを更新しただけでは切り替わりません。
+ランチャーは `src/commander.mjs` を起動し、`CRC_CONFIG_PATH` の設定を使用します。観測ログの保存先は `CRC_LOG_DIR` で変更できます。既定値は [インストール手順](installation.md) を参照してください。
