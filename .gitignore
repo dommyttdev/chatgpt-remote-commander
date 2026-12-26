@@ -27,3 +27,4 @@
 !/vendor/
 !/vendor/manifest.json
 !/THIRD_PARTY_NOTICES.md
+!/scripts/Install-RemoteCommander.ps1
