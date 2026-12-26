@@ -1,0 +1,432 @@
+{
+  "info": {
+    "name": "MCP Gateway regression",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 initialize",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"mcp_session_id\");",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" ) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"initialize\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(1);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "pm.expect(b.result.protocolVersion).eql(pm.variables.get(\"protocol_version\"));const id=pm.response.headers.get(\"Mcp-Session-Id\");pm.expect(id).to.be.a(\"string\").and.not.empty;pm.collectionVariables.set(\"mcp_session_id\",id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"{{protocol_version}}\",\"capabilities\":{},\"clientInfo\":{\"name\":\"mcp-gateway-tests\",\"version\":\"1.0\"}}}"
+        }
+      }
+    },
+    {
+      "name": "2 notifications/initialized",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\",()=>pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "3 ping",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"ping\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(3);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "4 tools/list",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"tools/list\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(4);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "pm.expect(b.result.tools).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/list\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "5 resources/list",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"resources/list\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(5);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "pm.expect(b.result.resources).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"resources/list\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "6 ping",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"ping\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(6);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"ping\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "7 tools/list",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"tools/list\",()=>{",
+              "pm.response.to.have.status(200);",
+              "const s=pm.response.text().trim(), line=s.split(/\\r?\\n/).find(x=>x.startsWith(\"data:\"));",
+              "const b=JSON.parse(line?line.slice(5):s);",
+              "pm.expect(b.jsonrpc).eql(\"2.0\");pm.expect(b.id).eql(7);pm.expect(b).not.to.have.property(\"error\");pm.expect(b.result).to.be.an(\"object\");",
+              "pm.expect(b.result.tools).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/list\",\"params\":{}}"
+        }
+      }
+    },
+    {
+      "name": "8 DELETE",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "if(pm.variables.get(\"base_url\")!==\"http://127.0.0.1:18765\" || pm.variables.get(\"enabled\")!==\"yes\" || !pm.collectionVariables.get(\"mcp_session_id\") || pm.variables.get(\"mcp_session_id\")!==pm.collectionVariables.get(\"mcp_session_id\")) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Session closed\",()=>pm.expect(pm.response.code).oneOf([200,202,204]));pm.collectionVariables.unset(\"mcp_session_id\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/mcp",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Mcp-Session-Id",
+            "value": "{{mcp_session_id}}"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "{{protocol_version}}"
+          }
+        ]
+      }
+    }
+  ]
+}
