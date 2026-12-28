@@ -11,8 +11,7 @@
       "args": ["${CRC_APP_DIR}/vendor/desktop-commander/dist/index.js"],
       "cwd": "${CRC_WORKSPACE}",
       "env": { "DC_LOCAL_COMMAND_REVIEW": "1" },
-      "path": "/",
-      "sessionTimeout": 450
+      "path": "/"
     }
   }
 }
