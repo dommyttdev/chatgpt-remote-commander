@@ -6,12 +6,13 @@ ChatGPT から、自分の Linux 環境にあるファイルを読んだり編�
 
 **接続先を持っている場合**は、ChatGPT のプラグイン設定で管理者から受け取った MCP URL（`https://<公開ホスト名>/mcp`）に接続します。チャットで登録したプラグインを選び、「作業フォルダーのファイル一覧を表示して」と頼むと、接続を確認できます。
 
-**自分で設置する場合**は、使い方に合わせて次の手順を選びます。対応環境は Debian 13 / Linux x86_64 です。
+**自分で設置する場合**は、使い方に合わせて次の手順を選びます。実行環境は Debian 13 / Linux x86_64 です。Docker Desktop の Linux コンテナを利用して、Windows ホスト上のプロジェクトも操作できます。
 
 
 | やりたいこと | 手順 |
 | --- | --- |
 | ChatGPT からインターネット経由で接続する | [Docker Compose](#docker-compose) |
+| Windows ホストの指定プロジェクトだけを共有する | [Windows プロジェクトモード](#windows-プロジェクトモード) |
 | Linux ホストで起動してローカルから接続する | [Native Linux](#native-linux) |
 
 ## 接続のしくみ
@@ -84,6 +85,36 @@ flowchart LR
 Commander のポートは Compose ネットワーク内で使用します。
 
 Docker での PDF 生成には Desktop Commander 標準の `MCP_CLIENT_DOCKER=true` を使用します。この設定では Chrome の内部サンドボックスが無効になります。
+
+### Windows プロジェクトモード
+
+Docker Desktop を Linux コンテナモードで使用し、Docker Compose v2.24.4 以上を用意します。Cloudflare Tunnel の設定・トークンは通常の Docker Compose と共通です。Windows の PowerShell で、リポジトリのルートから次を実行します。
+
+```powershell
+$env:PROJECT_DIR = "D:\Projects\MyApp"
+docker compose -f compose.yaml -f compose.project.yaml config --quiet
+docker compose -f compose.yaml -f compose.project.yaml up -d --build
+docker compose -f compose.yaml -f compose.project.yaml ps
+```
+
+`PROJECT_DIR` は既存のプロジェクトディレクトリの絶対パスを指定します。未指定・空文字・存在しないディレクトリでは起動できません。ドライブ全体やユーザーホームを指定しないでください。対象外を指すジャンクションやシンボリックリンク、サブマウントを含むフォルダーは共有しないでください。
+
+- Windows の指定フォルダーは `/workspace` に読み書き可能な状態でマウントされます。ファイルの変更や削除はホストにも反映されます。
+- Commander のホスト側 Gateway 設定バインドを外し、イメージ内の標準設定（Legacy Stateful、450 ms、最大 1 プロセス、承認 UI 有効）を使用します。`CRC_COMPOSE_CONFIG` はこのモードには反映されません。
+- ホーム用ボリュームは既存のものを使います。起動時に Desktop Commander の `allowedDirectories` を `["/workspace"]` に設定し、それ以外の設定は保持します。これはファイル操作の補助制限で、シェルに対するサンドボックスではありません。コンテナ内のファイルやネットワークは利用できます。
+- Windows 実行ファイルは Linux コンテナ内で直接実行できません。ビルドはコンテナにインストールされた Linux 向けツールが必要です。
+- プロジェクト内にホスト上で実行するスクリプトやソースがあるため、変更内容を確認してから Windows 側で実行してください。
+
+確認:
+
+```powershell
+docker compose -f compose.yaml -f compose.project.yaml exec commander pwd
+docker compose -f compose.yaml -f compose.project.yaml exec commander ls -la /workspace
+```
+
+対象を切り替える場合は `$env:PROJECT_DIR` を変更して、同じ Compose ファイル指定で `up -d --force-recreate commander` を実行します。停止・ログ確認にも同じ Compose ファイル指定を使います。
+
+通常の名前付きボリューム構成に戻す場合は `docker compose up -d --build --force-recreate commander` を実行します。以前のワークスペース用ボリュームは削除されません。ホームに保存された `allowedDirectories` は引き継がれるため、以前の制限に戻したい場合は Desktop Commander の設定から手動で変更してください。
 
 ## Native Linux
 
