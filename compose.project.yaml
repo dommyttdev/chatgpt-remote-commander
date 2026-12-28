@@ -1,0 +1,16 @@
+# Opt-in Windows/Linux host project mode. Requires Compose v2.24.4+.
+# Replace the entire mount list: no host gateway config or Docker workspace
+# volume is mounted in this mode. The image's gateway config is used instead.
+services:
+  commander:
+    environment:
+      CRC_WORKSPACE: /workspace
+      CRC_RESTRICT_WORKSPACE: "1"
+    volumes: !override
+      - commander-home:/home/crc
+      - type: bind
+        source: ${PROJECT_DIR:?Set PROJECT_DIR to an existing project directory}
+        target: /workspace
+        read_only: false
+        bind:
+          create_host_path: false
