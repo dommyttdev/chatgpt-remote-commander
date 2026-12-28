@@ -19,6 +19,7 @@
 !/.dockerignore
 !/Dockerfile
 !/compose.yaml
+!/compose.project.yaml
 !/scripts/install-linux.sh
 !/scripts/crc
 
