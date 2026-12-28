@@ -99,7 +99,10 @@ try {
 
 const listenPort = Number(process.env.CRC_LISTEN_PORT || 18765);
 const url = new URL(`http://127.0.0.1:${listenPort}/mcp`);
-const proxy = spawn(path.join(app, 'scripts/crc'), [], { stdio: 'inherit' });
+const proxy = spawn(path.join(app, 'scripts/crc'), [], {
+  stdio: 'inherit',
+  env: { ...process.env, CRC_RESTRICT_WORKSPACE: '1' },
+});
 const exited = new Promise(resolve => {
   proxy.once('exit', (code, signal) => resolve({ code, signal }));
   proxy.once('error', error => resolve({ error }));
@@ -122,6 +125,12 @@ try {
       await delay(250);
     }
     assert.fail('Proxy did not start');
+  });
+  await check('Project mode restricts file operations without removing defaults', async () => {
+    const file = path.join(os.homedir(), '.claude-server-commander/config.json');
+    const config = JSON.parse(await fs.readFile(file, 'utf8'));
+    assert.deepEqual(config.allowedDirectories, ['/workspace']);
+    assert(config.blockedCommands.includes('netsh'));
   });
   await check('Supergateway stateful MCP through proxy', async () => {
     httpClient = new Client({ name: 'crc-linux-probe', version: '0.0.1' });
