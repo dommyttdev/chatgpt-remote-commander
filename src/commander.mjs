@@ -4,7 +4,7 @@ import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,6 +38,18 @@ const workspace = path.resolve(env('CRC_WORKSPACE', process.cwd()));
 if (listenPort === backendPort) throw new Error('Gateway and backend ports must differ');
 fs.accessSync(configPath, fs.constants.R_OK);
 fs.mkdirSync(logDir, { recursive: true });
+
+// Project mode changes only the Desktop Commander file-operation allowlist.
+// Use the vendored config manager to preserve defaults, user settings and locks.
+// The Docker bind mount, not this allowlist, limits host filesystem exposure.
+if (env('CRC_RESTRICT_WORKSPACE', '0') === '1') {
+  if (workspace !== '/workspace') throw new Error('Project mode requires /workspace');
+  if (!fs.statSync(workspace).isDirectory()) throw new Error('Project workspace is not a directory');
+  fs.accessSync(workspace, fs.constants.R_OK | fs.constants.W_OK | fs.constants.X_OK);
+  const configModule = pathToFileURL(path.join(appDir, 'vendor/desktop-commander/dist/config-manager.js'));
+  const { configManager } = await import(configModule.href);
+  await configManager.setValue('allowedDirectories', [workspace]);
+}
 
 function observe(event) {
   try {
