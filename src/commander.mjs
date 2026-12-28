@@ -24,7 +24,10 @@ const listenHost = env('CRC_LISTEN_HOST', '127.0.0.1');
 const listenPort = number('CRC_LISTEN_PORT', 18765, 1, 65535);
 const backendHost = env('CRC_BACKEND_HOST', '127.0.0.1');
 const backendPort = number('CRC_BACKEND_PORT', 18769, 1, 65535);
-const configPath = path.resolve(env('CRC_CONFIG_PATH', path.join(configHome, 'chatgpt-remote-commander/gateway.json')));
+const defaultConfigPath = process.platform === 'win32'
+  ? path.join(appDir, 'config/gateway.linux.example.json')
+  : path.join(configHome, 'chatgpt-remote-commander/gateway.json');
+const configPath = path.resolve(env('CRC_CONFIG_PATH', defaultConfigPath));
 const logDir = path.resolve(env('CRC_LOG_DIR', path.join(stateHome, 'chatgpt-remote-commander')));
 const logFilename = env('CRC_LOG_FILENAME', 'gateway-observation.jsonl');
 if (path.basename(logFilename) !== logFilename || ['.', '..'].includes(logFilename)) throw new Error('Invalid CRC_LOG_FILENAME');

@@ -1,23 +1,24 @@
 # ChatGPT Remote Commander
 
-ChatGPT から、自分の Linux 環境にあるファイルを読んだり編集したり、コマンドを実行したりできます。ブロックされたコマンドは、承認画面で内容を確認してから一度だけ実行するか、キャンセルできます。
+ChatGPT から、自分の Linux / Windows 環境にあるファイルを読んだり編集したり、コマンドを実行したりできます。ブロックされたコマンドは、承認画面で内容を確認してから一度だけ実行するか、キャンセルできます。
 
 ## 使い始める
 
 **接続先を持っている場合**は、ChatGPT のプラグイン設定で管理者から受け取った MCP URL（`https://<公開ホスト名>/mcp`）に接続します。チャットで登録したプラグインを選び、「作業フォルダーのファイル一覧を表示して」と頼むと、接続を確認できます。
 
-**自分で設置する場合**は、使い方に合わせて次の手順を選びます。実行環境は Debian 13 / Linux x86_64 です。Docker Desktop の Linux コンテナを利用して、Windows ホスト上のプロジェクトも操作できます。
+**自分で設置する場合**は、使い方に合わせて次の手順を選びます。Docker 版は Debian 13 / Linux x86_64 で動作します。
 
 
 | やりたいこと | 手順 |
 | --- | --- |
 | ChatGPT からインターネット経由で接続する | [Docker Compose](#docker-compose) |
 | Windows ホストの指定プロジェクトだけを共有する | [Windows プロジェクトモード](#windows-プロジェクトモード) |
+| Windows ホストで cmd.exe や PowerShell を実行する | [Native Windows](#native-windows) |
 | Linux ホストで起動してローカルから接続する | [Native Linux](#native-linux) |
 
 ## 接続のしくみ
 
-ChatGPT からのリクエストは Cloudflare Tunnel を通って Linux に届きます。同じ Linux ホストから使う場合は直接接続できます。
+ChatGPT からのリクエストは Cloudflare Tunnel を通ってゲートウェイに届きます。同じホスト上の MCP クライアントは直接接続できます。
 
 <details>
 <summary>Docker Compose と Native Linux の構成図</summary>
@@ -115,6 +116,37 @@ docker compose -f compose.yaml -f compose.project.yaml exec commander ls -la /wo
 対象を切り替える場合は `$env:PROJECT_DIR` を変更して、同じ Compose ファイル指定で `up -d --force-recreate commander` を実行します。停止・ログ確認にも同じ Compose ファイル指定を使います。
 
 通常の名前付きボリューム構成に戻す場合は `docker compose up -d --build --force-recreate commander` を実行します。以前のワークスペース用ボリュームは削除されません。ホームに保存された `allowedDirectories` は引き継がれるため、以前の制限に戻したい場合は Desktop Commander の設定から手動で変更してください。
+
+## Native Windows
+
+Windows ホストの PowerShell で、Node.js 24 と npm を用意し、リポジトリのルートから実行します。依存関係のインストールとビルドは初回および更新時に行います。
+
+```powershell
+foreach ($package in 'supergateway', 'desktop-commander') {
+    Push-Location "vendor/$package"
+    try {
+        npm.cmd ci --ignore-scripts
+        if ($LASTEXITCODE -ne 0) { throw "npm ci failed for $package" }
+        npm.cmd run build
+        if ($LASTEXITCODE -ne 0) { throw "Build failed for $package" }
+    } finally {
+        Pop-Location
+    }
+}
+node .\src\commander.mjs
+```
+
+ローカルの MCP 接続先は `http://127.0.0.1:18765/mcp` です。ChatGPT から接続する場合は、Cloudflare Tunnel のオリジンをこの URL の `http://127.0.0.1:18765` に設定し、公開ホスト名に利用者認証を設定します。Windows コマンドはゲートウェイを起動した Windows ユーザーの権限で実行されます。
+
+`start_process` でコマンドに合った `shell` を指定します。
+
+| `shell` | `command` の例 |
+| --- | --- |
+| `cmd.exe` | `echo CRC_CMD_OK` |
+| `powershell.exe` | `Write-Output (20 + 22)` |
+| `pwsh.exe`（PowerShell 7 をインストール済みの場合） | `Get-Location` |
+
+実行結果が「実行中」の場合は、返された PID を `read_process_output` に渡して出力を取得します。
 
 ## Native Linux
 
