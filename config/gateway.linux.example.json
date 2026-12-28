@@ -7,7 +7,7 @@
       "outputTransport": "streamableHttp",
       "processIdleTimeout": 300000,
       "command": "${CRC_NODE_EXECUTABLE}",
-      "maxProcesses": 1,
+      "maxProcesses": 8,
       "args": ["${CRC_APP_DIR}/vendor/desktop-commander/dist/index.js"],
       "cwd": "${CRC_WORKSPACE}",
       "env": { "DC_LOCAL_COMMAND_REVIEW": "1" },

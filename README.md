@@ -195,8 +195,8 @@ Docker と Native Linux は同じインストーラーを使用します。公�
 | 項目 | [サンプル設定](config/gateway.linux.example.json) の値 |
 | --- | --- |
 | Supergateway | Legacy Stateful / `streamableHttp` |
-| プロセス共有 | `sequential`、最大 1 プロセス |
-| セッションタイムアウト | 450 ms |
+| プロセス共有 | `sequential`、最大 8 プロセス |
+| セッションタイムアウト | 30 分（Supergateway の既定値） |
 | プロセスのアイドルタイムアウト | 300,000 ms |
 | コマンド承認 | `DC_LOCAL_COMMAND_REVIEW=1` |
 
